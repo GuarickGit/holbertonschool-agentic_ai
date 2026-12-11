@@ -50,12 +50,41 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   // Les paramètres viennent de l'IA : on les encode avant de les placer dans l'URL
   const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues?per_page=100`;
 
-  const response = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${GITHUB_TOKEN}`,
-      Accept: "application/vnd.github.v3+json",
-    },
-  });
+  // Panne réseau : fetch échoue sans recevoir aucune réponse (pas d'Internet, DNS, coupure)
+  let response;
+  try {
+    response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${GITHUB_TOKEN}`,
+        Accept: "application/vnd.github.v3+json",
+      },
+    });
+  } catch (error) {
+    return {
+      content: [
+        {
+          type: "text",
+          text: `Erreur réseau : impossible de joindre l'API GitHub (${error.message}).`,
+        },
+      ],
+      isError: true,
+    };
+  }
+
+  // Erreur HTTP : GitHub a répondu, mais avec un code d'erreur (401, 403, 404...)
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({}));
+    return {
+      content: [
+        {
+          type: "text",
+          text: `Erreur GitHub ${response.status} pour ${owner}/${repo} : ${errorBody.message || "aucun détail fourni"}.`,
+        },
+      ],
+      isError: true,
+    };
+  }
+
   const data = await response.json();
 
   // L'API renvoie aussi les pull requests : on les écarte, puis on garde les 5 plus récentes
