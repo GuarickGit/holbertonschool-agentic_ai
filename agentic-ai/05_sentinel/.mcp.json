@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "github-ops": {
+      "type": "stdio",
+      "command": "/usr/bin/env",
+      "args": [
+        "node",
+        "--env-file=/home/guarick/holbertonschool-agentic_ai/agentic-ai/05_sentinel/.env",
+        "/home/guarick/holbertonschool-agentic_ai/agentic-ai/05_sentinel/mcp_server.js"
+      ]
+    }
+  }
+}

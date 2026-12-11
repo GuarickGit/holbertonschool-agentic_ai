@@ -1,0 +1,5 @@
+# Secrets : le token GitHub ne doit jamais être poussé
+.env
+
+# Dépendances : recréées par npm install à partir de package-lock.json
+node_modules/
