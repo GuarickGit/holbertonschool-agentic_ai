@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sentinel — Suivi des issues microsoft/vscode</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Suivi des issues</h1>
+      <p class="subtitle">
+        <a href="https://github.com/microsoft/vscode/issues" target="_blank" rel="noopener noreferrer">microsoft/vscode</a>
+        · 5 dernières issues ouvertes (hors pull requests), relevé du 14 décembre 2026
+      </p>
+    </header>
+
+    <section class="stats" aria-label="Résumé du relevé">
+      <div class="stat">
+        <span class="stat-label">Issues affichées</span>
+        <span class="stat-value" id="stat-total">–</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Sans label</span>
+        <span class="stat-value" id="stat-unlabeled">–</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">En attente d'informations</span>
+        <span class="stat-value" id="stat-info-needed">–</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <table>
+        <caption class="visually-hidden">Liste des issues, de la plus récente à la plus ancienne</caption>
+        <thead>
+          <tr>
+            <th scope="col">N°</th>
+            <th scope="col">Titre</th>
+            <th scope="col">État</th>
+            <th scope="col">Labels</th>
+            <th scope="col">Auteur</th>
+            <th scope="col">Créée le (UTC)</th>
+          </tr>
+        </thead>
+        <tbody id="issues-body"></tbody>
+      </table>
+      <noscript><p class="noscript">Activez JavaScript pour afficher les issues.</p></noscript>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
