@@ -1,0 +1,5 @@
+# Secrets : clés API Gemini et Langfuse
+.env
+
+# Dépendances npm : lourdes et régénérées par npm install
+node_modules/
