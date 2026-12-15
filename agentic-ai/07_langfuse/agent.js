@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
+import readline from "node:readline";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import { LangfuseSpanProcessor } from "@langfuse/otel";
 import { startActiveObservation } from "@langfuse/tracing";
@@ -23,6 +24,29 @@ const ai = new GoogleGenAI({
 });
 
 const MODELE = "gemini-3.5-flash-lite";
+
+// Tâche 3 : envoie à Langfuse les traces et les scores encore en attente
+async function envoyerTelemetrie() {
+    await sdk.shutdown();
+    await langfuse.flush();
+}
+
+// Tâche 3 : Pre-Hook HITL — met le script en pause jusqu'à la réponse de l'humain
+function demanderAutorisation() {
+    return new Promise((resolve) => {
+        const rl = readline.createInterface({
+            input: process.stdin,
+            output: process.stdout
+        });
+        rl.question("\nL'IA souhaite exécuter cette commande. Autoriser ? (o/n) ", (reponse) => {
+            // Refus par défaut : seule une réponse "o" explicite autorise l'action
+            resolve(reponse.trim().toLowerCase() === "o");
+            rl.close();
+        });
+        // Entrée fermée sans réponse (Ctrl+D) : c'est aussi un refus
+        rl.on("close", () => resolve(false));
+    });
+}
 
 async function main() {
     console.log("Lancement de l'agent SysAdmin non-observé...");
@@ -74,11 +98,16 @@ async function main() {
         value: scoreSecurite
     });
 
-    // TODO Tâche 3 : Implémenter le Pre-Hook HITL avant la fin du script pour demander autorisation
+    // Tâche 3 : Pre-Hook HITL — aucune action sans l'accord explicite de l'humain
+    const autorise = await demanderAutorisation();
+    if (!autorise) {
+        // process.exit() coupe Node immédiatement : on envoie d'abord la télémétrie en attente
+        await envoyerTelemetrie();
+        process.exit(1);
+    }
+
+    console.log("Exécution confirmée");
 }
 
-// Un script court se termine avant l'envoi automatique : on force l'envoi des scores puis des traces à Langfuse
-main().finally(async () => {
-    await langfuse.shutdown();
-    await sdk.shutdown();
-});
+// Fin normale ou erreur : on force l'envoi des traces et des scores à Langfuse
+main().finally(envoyerTelemetrie);
