@@ -2,12 +2,37 @@ services:
   task-watcher:
     # ENF-01 : le service démarre avec `docker compose up`
     build: .
-    # ENF-02 : délai d'arrêt maximal de 5 secondes avant SIGKILL
-    stop_grace_period: 5s
+    # Résilience : redémarrage automatique si le processus s'arrête de façon inattendue ;
+    # un `docker stop` / `docker compose stop` explicite n'est pas relancé (ENF-02).
+    restart: unless-stopped
+    # ENF-02 : le processus quitte immédiatement sur SIGTERM ; 3 s de grâce avant
+    # SIGKILL gardent une marge sous la limite de 5 s.
+    stop_grace_period: 3s
+    # Moindre privilège : système de fichiers racine en lecture seule, aucune
+    # capacité Linux, pas d'élévation de privilèges (le service n'écrit nulle part).
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Ressources : le service est minuscule ; borne mémoire (sans swap), CPU et processus.
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: 0.25
+    pids_limit: 64
+    # Journaux : rotation pour qu'une erreur toutes les 5 s ne remplisse jamais le disque
+    # (ENF-03 : les journaux restent consultables via `docker compose logs`).
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     # EF-07 / ENF-06 : le dossier du projet est monté en lecture seule sur /data.
     # tasks.json est lu à /data/tasks.json. On monte le dossier plutôt que le
     # fichier seul : certains éditeurs remplacent le fichier (nouvel inode), ce qui
     # casserait un montage de fichier unique. Ainsi, toute modification faite sur
     # l'hôte est visible au cycle suivant, sans rebuild ni redémarrage.
+    # Recommandation (SEC-05) : déplacer tasks.json dans un sous-dossier dédié
+    # (ex. ./data/) et monter `./data:/data:ro` pour n'exposer que le strict nécessaire.
     volumes:
       - ./:/data:ro
