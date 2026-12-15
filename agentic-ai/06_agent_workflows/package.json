@@ -1,0 +1,11 @@
+{
+  "name": "afficheur-tache-pending",
+  "version": "1.0.0",
+  "description": "Affiche toutes les 5 secondes l'action de la première tâche pending de tasks.json",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "private": true,
+  "license": "UNLICENSED"
+}

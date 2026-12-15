@@ -1,0 +1,13 @@
+services:
+  task-watcher:
+    # ENF-01 : le service démarre avec `docker compose up`
+    build: .
+    # ENF-02 : délai d'arrêt maximal de 5 secondes avant SIGKILL
+    stop_grace_period: 5s
+    # EF-07 / ENF-06 : le dossier du projet est monté en lecture seule sur /data.
+    # tasks.json est lu à /data/tasks.json. On monte le dossier plutôt que le
+    # fichier seul : certains éditeurs remplacent le fichier (nouvel inode), ce qui
+    # casserait un montage de fichier unique. Ainsi, toute modification faite sur
+    # l'hôte est visible au cycle suivant, sans rebuild ni redémarrage.
+    volumes:
+      - ./:/data:ro
